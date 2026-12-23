@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "athletedata": {
+      "type": "http",
+      "url": "https://mcp.athletedata.health/mcp"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ai-coach",
+  "owner": { "name": "AI Coach" },
+  "metadata": { "description": "A free AI endurance coach for Claude." },
+  "plugins": [
+    {
+      "name": "ai-coach",
+      "source": "./plugins/ai-coach",
+      "description": "AI endurance coach: Garmin baseline, plan to race day, daily adjustments, weekly review."
+    }
+  ]
+}
