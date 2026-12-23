@@ -1,6 +1,6 @@
 {
   "name": "ai-coach",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AI endurance coach: baseline from your last 3 months of Garmin data, a periodized plan to race day written to TrainingPeaks or your watch, daily adjustments and a weekly review.",
   "keywords": [
     "triathlon",

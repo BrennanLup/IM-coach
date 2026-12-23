@@ -33,13 +33,23 @@ Before any mode except a pure question, read the athlete's saved plan record (se
 
 The scripts live in this skill's `scripts/` folder; run them with that folder's full path (or `cd` into the skill folder first), e.g. `python3 <skill dir>/scripts/periodize.py --help`.
 
-## Step 0: check the data connection
+## Step 0: verify data access (always, before anything else)
 
-This skill runs on the **athletedata** connector, which links Garmin, TrainingPeaks, Strava, COROS, WHOOP, Oura, intervals.icu and others to Claude and can write workouts to a calendar or watch. Look for its tools (names like `get_athlete_context`, `get_analytics_summary`, `garmin_get_activities`, `trainingpeaks_create_workout`, `push_workout_to_watch`). Tool names may carry a prefix such as `mcp__athletedata__`.
+This skill runs on the **athletedata** connector, which links Garmin, TrainingPeaks, Strava, COROS, WHOOP, Oura, intervals.icu and others to the assistant and can write workouts to a calendar or watch. Run this check yourself at the start of every Setup, check-in and review, without being asked. Don't assume that an "@athletedata" mention, or the person saying it's connected, means the tools are active in this conversation.
 
-- **Tools present**: call `get_connection_status` (or `athletedata_subscription_status`) to see which apps are linked. You need at least one source of training history (Garmin, Strava, COROS, TrainingPeaks...) and ideally one place to write workouts (TrainingPeaks or a watch).
-- **Tools missing**: tell the athlete in a few lines how to connect: add **athletedata** from Claude's connector directory (Settings or Customize, then Connectors; or a custom connector with the URL `https://mcp.athletedata.health/mcp`), then link Garmin (and TrainingPeaks if they use it) on athletedata's integrations page, then start a new chat and say "coach me". In ChatGPT the steps differ (chatgpt.com/plugins, Add, Create MCP App, server URL as above, OAuth; then type `@athletedata` in each new chat); the full steps for both apps are in this project's START-HERE.md. Mention that athletedata has a free trial and a paid plan after it, so they can decide. In the same message, offer the no-connector route below.
-- **They don't want a connector**: you can still coach. Ask them to export their activities as a CSV from the Garmin Connect website (Activities, All Activities, scroll down until the last 3 months have loaded, then Export CSV) and attach it. Run `scripts/baseline_csv.py` on it for the baseline, estimate thresholds from recent races or tests they tell you (methodology section 6), and deliver the plan as a document. Without the connector, skip every tool call in this skill: daily check-ins and weekly reviews work from what they tell you (what they did, how it felt, pain), and they paste their plan record back into a new chat. Say that plainly once.
+1. **Find the tools.** Look for athletedata tools (names like `get_connection_status`, `get_athlete_context`, `get_analytics_summary`, `garmin_get_activities`, `trainingpeaks_create_workout`, `push_workout_to_watch`; they may carry a prefix such as `mcp__athletedata__`).
+2. **Check the connection**: `get_connection_status` (or `athletedata_subscription_status`). The subscription or trial must be active.
+3. **Check a training source is linked**: at least one of Garmin, TrainingPeaks, COROS, Suunto, Strava, Apple Health, WHOOP, Oura and so on shows as live.
+4. **Read real data**: `get_analytics_summary` with `days: 14` or the provider's activity list for the last 14 days. In Setup, show the last three completed workouts (date, sport, duration) in one line each, so the athlete sees it's their data.
+
+If every step passes, go on (in a check-in or review, skip showing the workouts and just continue). If any step fails, stop and:
+- Say exactly which step failed: no athletedata tools in this chat, not signed in, subscription not active, no training app linked, or no recent activities.
+- Give only the fix for that step. No tools at all: in ChatGPT, select athletedata from the app picker in this chat (typing @athletedata isn't enough) or create it at chatgpt.com/plugins (Add, Create MCP App, server URL `https://mcp.athletedata.health/mcp`, OAuth); in Claude, turn the connector on for this chat or add it under Settings (or Customize), Connectors, searching for athletedata or adding a custom connector with the same URL. Not signed in or no app linked: sign in at athletedata.health and connect Garmin (and TrainingPeaks) under Integrations. A newly linked app that doesn't show up: remove and re-add the connector so it reloads its tools. Full steps are in this project's README and START-HERE.md.
+- Mention that athletedata has a seven-day free trial and then a paid plan, so they can decide.
+- Offer the no-connector route below.
+- Never make up a baseline, training history, thresholds or workouts, and never fill a gap with example or typical numbers. A coach that guesses someone's history is worse than no coach.
+
+**No-connector route.** If they don't want a connector, you can still coach. Ask them to export their activities as a CSV from the Garmin Connect website (Activities, All Activities, scroll down until the last 3 months have loaded, then Export CSV) and attach it. Run `scripts/baseline_csv.py` on it for the baseline, estimate thresholds from recent races or tests they tell you (methodology section 6), and deliver the plan as a document. Without the connector, skip every tool call in this skill: daily check-ins and weekly reviews work from what they tell you (what they did, how it felt, pain), and they paste their plan record back into a new chat. Say that plainly once.
 
 ## Where the plan lives
 
